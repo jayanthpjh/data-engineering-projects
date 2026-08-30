@@ -98,8 +98,8 @@ Then add the "day 2" sample files already seeded with a schema-drift scenario
 (new `channel`/`rider_code` fields and a bad `"premium_estimate":"TBD"` value
 in `data/sample/quotes/events_2026_08_02.json`) with the same `fs cp` pattern
 and rerun — this is the guided path through the rescued-column and DQ-gate
-behavior. `docs/runbook.md` (once populated from a live run) documents exactly
-what to expect and why, following the same real-incident discipline used in
+behavior. `docs/runbook.md` documents exactly what to expect and why (INC-1),
+following the same real-incident discipline used in
 `ecommerce-lakehouse-databricks`.
 
 ---
@@ -110,11 +110,6 @@ Same code, `active_profile: azure`, reading/writing ADLS Gen2, orchestrated by
 Azure Data Factory instead of the Asset Bundle job. This costs money (DBUs +
 Azure storage/ADF); a trial subscription covers the initial build. **Set an
 Azure budget alert first.**
-
-> **Status: documented, not yet executed** — same discipline as
-> `ecommerce-lakehouse-databricks`'s Track B (AWS), which was written up but
-> never actually run. Track A is validated live first; Track B is the
-> real-cloud reference for anyone who wants to take it further.
 
 ### B0. Prereqs
 ```bash

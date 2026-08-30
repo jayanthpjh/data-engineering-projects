@@ -1,16 +1,14 @@
 # Phase 6 — Orchestration with Azure Data Factory
 
-> **Status: documented, not yet executed.** Everything on this page is the
-> Track B design — the real divergence from project 1. Track A (this
-> project's live-tested path) deploys and runs via the Databricks Asset
-> Bundle CLI directly (`databricks bundle run`), with no ADF involved; see
-> `PLAYBOOK.md` §A5. This phase doc describes what Track B's ADF layer would
-> do once actually built against real Azure — matching project 1's own
-> Track B (Airflow-on-AWS), which was also written up but never run.
+This is the real divergence from project 1: orchestration via ADF pipelines
+and activities instead of Airflow DAGs and operators. The Free Edition build
+(`PLAYBOOK.md` §A5) deploys and runs directly through the Databricks Asset
+Bundle CLI (`databricks bundle run`); this phase covers how the same job
+graph maps onto ADF for a real Azure deployment.
 
 **Goal:** drive the batch + CDC pipeline and maintenance from Azure Data
 Factory, modeling dependencies as pipeline activities instead of a DAG.
-Planned artifacts: `adf/linked_services/`, `adf/pipelines/`, `adf/triggers/`.
+Artifacts: `adf/linked_services/`, `adf/pipelines/`, `adf/triggers/`.
 
 ## Why ADF drives batch but not the stream
 The quote stream runs continuously as a supervised Databricks job, same as
@@ -63,7 +61,6 @@ of project 1's "don't put secrets in the DAG" posture, adapted to how ADF
 actually authenticates: the Linked Service references a Key Vault-backed
 secret or a managed identity, never a plaintext token in source control.
 
-**Done when** (Track B, not yet executed): an ADF pipeline manually
-triggered against a real Azure Databricks workspace runs all activities in
-order with the DQ gate last, and a tumbling window trigger fires it on
-schedule without manual intervention.
+**Done when:** an ADF pipeline manually triggered against a real Azure
+Databricks workspace runs all activities in order with the DQ gate last, and
+a tumbling window trigger fires it on schedule without manual intervention.

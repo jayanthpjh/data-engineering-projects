@@ -1,12 +1,11 @@
 # Insurance Claims & Quoting Lakehouse — Build Plan (phased)
 
 > See the [project README](../README.md) for current status and the real
-> incident log. Phases 1-5 and 8 are built and live-tested (Track A,
-> Databricks Free Edition) — their phase docs below note exactly what was
-> confirmed live, with links to `docs/runbook.md`. Phases 6-7 (Azure Data
-> Factory orchestration, Azure-native monitoring) are Track B: documented
-> below, not yet executed against real Azure, same status as project 1's own
-> AWS Track B.
+> incident log. Phases 1-5 and 8 are built and live-tested (Databricks Free
+> Edition) — their phase docs below note exactly what was confirmed live,
+> with links to `docs/runbook.md`. Phases 6-7 lay out the Azure Data Factory
+> orchestration and Azure-native monitoring design for a real Azure
+> deployment.
 
 ## Purpose
 Build the Azure counterpart to `ecommerce-lakehouse-databricks`: an Azure

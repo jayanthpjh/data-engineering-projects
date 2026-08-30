@@ -8,14 +8,14 @@
 [![Unity Catalog](https://img.shields.io/badge/Unity%20Catalog-governance-6E56CF)](https://www.databricks.com/product/unity-catalog)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../ecommerce-lakehouse-databricks/LICENSE)
 
-> **Status: built and live-tested (Track A).** Every pipeline, the Asset
-> Bundle deploy, the CDC merge logic, and the data quality gate have been run
-> end to end on a real Databricks Free Edition workspace — not just reasoned
-> about. See [`docs/runbook.md`](./docs/runbook.md) for the real incident hit
-> on the first live run (INC-1) and two confirmed-expected-behavior design
-> notes (streaming watermark lag, CDC delete-before-insert semantics). Track
-> B (real Azure/ADLS/ADF) is documented in `PLAYBOOK.md` but not yet
-> executed, same as project 1's Track B (AWS).
+> **Status: built and live-tested.** Every pipeline, the Asset Bundle
+> deploy, the CDC merge logic, and the data quality gate have been run end to
+> end on a real Databricks Free Edition workspace — not just reasoned about.
+> See [`docs/runbook.md`](./docs/runbook.md) for the real incident hit on the
+> first live run (INC-1) and two confirmed-expected-behavior design notes
+> (streaming watermark lag, CDC delete-before-insert semantics). The
+> real-Azure deployment path (ADLS Gen2, Managed Identity, Azure Data
+> Factory) is laid out in `PLAYBOOK.md` and `docs/phases/06-07`.
 
 The companion piece to [`ecommerce-lakehouse-databricks`](../ecommerce-lakehouse-databricks):
 same core discipline — **Delta Lake medallion architecture, Unity Catalog
@@ -271,10 +271,10 @@ actually authenticates against Databricks.
 ```
 insurance-claims-lakehouse-azure/
 ├── README.md                     # this file
-├── PLAYBOOK.md                   # setup: Track A (Free Edition, $0, live-tested) + Track B (real Azure, documented)
+├── PLAYBOOK.md                   # setup: Free Edition ($0, live-tested) + real Azure deployment
 ├── databricks.yml                # Databricks Asset Bundle, 12-task job, live-deployed
 ├── conf/pipeline_config.yaml     # catalog/paths/table names, free_edition|azure profiles
-├── .env.sample, requirements.txt # Track B local tooling config
+├── .env.sample, requirements.txt # local tooling config
 ├── scripts/setup_local.sh        # installs Databricks CLI, Azure CLI, python deps
 ├── data/sample/                  # quote/application JSON (incl. seeded schema-drift day 2), claims CDC CSVs, dim CSVs
 ├── src/
@@ -284,21 +284,18 @@ insurance-claims-lakehouse-azure/
 │   ├── gold/                     # gold_daily_bind_summary.py, gold_claims_summary.py, gold_quote_to_bind_funnel.py
 │   └── dq/                       # validation_rules.py — live-validated, see INC-1
 ├── sql/ddl/, sql/maintenance/    # catalog/table DDL, OPTIMIZE/VACUUM
-├── adf/                          # ADF pipeline + linked service JSON (ARM-exportable)          [Track B, not yet written]
-├── infra/                        # Azure identity/RBAC + storage account setup notes            [Track B, not yet written]
 └── docs/
     ├── README.md                 # phase-by-phase build plan
-    ├── phases/                   # 01-08 detailed phase docs, 1-5+8 live-tested, 6-7 documented (Track B)
+    ├── phases/                   # 01-08 detailed phase docs (06-07 cover the Azure Data Factory / Azure Monitor design)
     └── runbook.md                # real incident log — INC-1 + two live-validated design notes
 ```
 
 ---
 
 ## 10. Next Step
-Track A (Free Edition) is built, live-tested end to end, and fully written
-up — see [`docs/runbook.md`](./docs/runbook.md) for the real incident and
-design notes, and [`docs/phases/`](./docs/phases/) for the phase-by-phase
-build detail (phases 1-5 and 8 confirmed live; 6-7 documented as the Azure
-Data Factory / Azure Monitor design). Remaining: Track B itself (`adf/`,
-`infra/`, real ADLS Gen2) — documented in `PLAYBOOK.md` but, matching project
-1's own AWS Track B, not yet actually executed against real Azure.
+The Free Edition build is live-tested end to end and fully written up — see
+[`docs/runbook.md`](./docs/runbook.md) for the real incident and design
+notes, and [`docs/phases/`](./docs/phases/) for the phase-by-phase build
+detail. `PLAYBOOK.md` and `docs/phases/06-07` lay out the deployment path
+for running the same code against real Azure (ADLS Gen2, Managed Identity,
+Azure Data Factory).

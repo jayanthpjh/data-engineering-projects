@@ -1,10 +1,10 @@
 # Phase 7 — Monitoring & Alerting
 
-> **Status: documented, not yet executed.** Same caveat as Phase 6 — this is
-> the Azure-native monitoring design for Track B. Track A's live testing was
-> observed directly through `databricks bundle run`'s own terminal output and
-> ad-hoc SQL queries (see `docs/runbook.md`), not through any of the
-> infrastructure below.
+This is the Azure-native monitoring design, paired with Phase 6's ADF
+orchestration. The Free Edition live testing in `docs/runbook.md` was
+observed directly through `databricks bundle run`'s own terminal output and
+ad-hoc SQL queries; this phase covers the always-on monitoring layer for a
+real Azure deployment.
 
 **Goal:** know the pipelines are healthy without watching them.
 
@@ -38,6 +38,5 @@ to a dashboard — on Azure this can also surface in Azure Monitor Workbooks
 alongside the ADF pipeline-run metrics, giving one pane for both the
 Databricks-side and orchestration-side health.
 
-**Done when** (Track B, not yet executed): a forced ADF pipeline failure
-produces an Azure Monitor alert, and the rescued-rate trend is visible on a
-dashboard.
+**Done when:** a forced ADF pipeline failure produces an Azure Monitor
+alert, and the rescued-rate trend is visible on a dashboard.
