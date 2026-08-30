@@ -1,10 +1,38 @@
 # E-Commerce Lakehouse on Databricks + AWS
 
+[![Databricks](https://img.shields.io/badge/Databricks-FF3621?logo=databricks&logoColor=white)](https://www.databricks.com/)
+[![Delta Lake](https://img.shields.io/badge/Delta%20Lake-00ADD4)](https://delta.io/)
+[![Structured Streaming](https://img.shields.io/badge/Structured%20Streaming-Auto%20Loader-informational)](https://docs.databricks.com/en/structured-streaming/index.html)
+[![Apache Airflow](https://img.shields.io/badge/Apache%20Airflow-017CEE?logo=apacheairflow&logoColor=white)](https://airflow.apache.org/)
+[![AWS S3](https://img.shields.io/badge/AWS-S3-FF9900?logo=amazons3&logoColor=white)](https://aws.amazon.com/s3/)
+[![Unity Catalog](https://img.shields.io/badge/Unity%20Catalog-governance-6E56CF)](https://www.databricks.com/product/unity-catalog)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 A production-shaped **Databricks lakehouse** for an e-commerce business,
 built to demonstrate the platform skills a modern data engineering role
 asks for: **Delta Lake medallion architecture, Unity Catalog governance,
 Structured Streaming with Auto Loader, Change Data Capture, and Airflow
 orchestration** — on **AWS S3** storage.
+
+> **Built *and* live-tested, not just designed.** Every pipeline here has
+> been deployed and run end-to-end on a real Databricks workspace (Free
+> Edition, $0) via the included Databricks Asset Bundle — not just reasoned
+> about locally. That live run surfaced four real bugs, which were
+> root-caused, fixed, and re-verified against a running job: a `COPY INTO`
+> that was silently failing and masking a non-idempotent fallback, and a
+> Structured Streaming watermark-lag characteristic that made sessions
+> "go missing." Plus, the data-quality gate was watched **correctly fail**
+> on seeded schema drift and **correctly recover** after the fix — a real
+> detect → root-cause → fix → verify loop. Full writeup, with the exact
+> numbers from those runs: [`docs/runbook.md`](./docs/runbook.md) (INC-5
+> through INC-8).
+
+**New here? Pick your path:**
+| I am a... | Start here |
+|---|---|
+| Recruiter / hiring manager skimming this | This README, then [`docs/runbook.md`](./docs/runbook.md) for evidence this was actually run, not just written |
+| Developer evaluating the code | [§8 Repository Structure](#8-repository-structure) → `src/`, then [`PLAYBOOK.md`](./PLAYBOOK.md) to run it yourself |
+| Learner following along as a tutorial | [`docs/README.md`](./docs/README.md) — the phase-by-phase build path, smallest-runnable-increment first |
 
 It deliberately runs **two different pipelines with two different
 processing models**, because real platforms rarely have just one:
@@ -229,33 +257,31 @@ Unity Catalog and excluded from gold.*
 ## 8. Repository Structure
 ```
 ecommerce-lakehouse-databricks/
-├── README.md                     # this file
-├── 00-INDEX.md                   # phased build map (the story order)
-├── 01-phase1-streaming-ingestion.md
-├── 02-phase2-batch-cdc.md
-├── 03-phase3-silver-transform.md
-├── 04-phase4-gold-serving.md
-├── 05-phase5-data-quality.md
-├── 06-phase6-orchestration-airflow.md
-├── 07-phase7-monitoring.md
-├── 08-phase8-incident-and-wrapup.md
+├── README.md                     # this file — start here
+├── LICENSE                       # MIT
 ├── PLAYBOOK.md                   # setup: Track A (Free Edition, $0) + Track B (real AWS)
+├── databricks.yml                # Databricks Asset Bundle: the 11-task job, wired end to end
 ├── .env.sample
 ├── requirements.txt
-├── conf/pipeline_config.yaml     # catalog/paths/table names in one place
+├── conf/pipeline_config.yaml     # catalog/paths/table names in one place, free_edition|aws profiles
 ├── data/sample/                  # clickstream JSON, orders CDC CSVs, dim CSVs
+│   ├── clickstream/              # 4 days of sample events, incl. the seeded schema-drift + recovery files
+│   └── orders/                   # 2-day change feed (insert/update/delete)
 ├── src/
 │   ├── common/                   # config loader + Spark/session helpers
-│   ├── bronze/                   # stream_clickstream_autoloader.py, batch_orders_ingest.py
-│   ├── silver/                   # silver_clickstream.py, silver_orders_cdc.py, dim_*.py
+│   ├── bronze/                   # stream_clickstream_autoloader.py (streaming), batch_orders_ingest.py + batch_reference_ingest.py (batch)
+│   ├── silver/                   # silver_clickstream.py, silver_orders_cdc.py (the CDC MERGE), dim_*.py
 │   ├── gold/                     # gold_daily_sales.py, gold_product_performance.py, gold_session_funnel.py
-│   └── dq/                       # validation_rules.py
+│   └── dq/                       # validation_rules.py — the observe-then-enforce DQ gate
 ├── sql/ddl/                      # catalog/schema/table DDL
 ├── sql/maintenance/              # OPTIMIZE / VACUUM / ANALYZE
-├── airflow/dags/                 # ecommerce_batch_pipeline_dag.py, ecommerce_maintenance_dag.py
+├── airflow/dags/                 # ecommerce_batch_pipeline_dag.py, ecommerce_maintenance_dag.py (Track B)
 ├── infra/                        # IAM trust policy + S3 access policy (Track B)
-├── scripts/                      # setup + run helpers
-└── docs/runbook.md               # real incident log (bugs found while building)
+├── scripts/                      # setup + local-run helpers
+└── docs/
+    ├── README.md                 # tutorial index — the phase-by-phase build path (learner's route)
+    ├── phases/                   # 01–08, one markdown file per phase, smallest-runnable-increment first
+    └── runbook.md                # incident log — INC-5 onward are real bugs hit + fixed live
 ```
 
 ---
@@ -263,9 +289,10 @@ ecommerce-lakehouse-databricks/
 ## 9. Getting Started (two tracks)
 
 **Track A — run it free, right now (Databricks Free Edition):** no AWS, no
-bill. Import `src/` into a Free Edition workspace, upload `data/sample/` to a
-Unity Catalog Volume, and run the phase notebooks in order. Full steps in
-[`PLAYBOOK.md`](./PLAYBOOK.md) §A.
+bill. Clone the repo, configure the Databricks CLI, and deploy the whole
+pipeline as a Databricks Asset Bundle (`databricks bundle deploy && databricks
+bundle run`) — the same steps this project was actually validated with. Full
+steps in [`PLAYBOOK.md`](./PLAYBOOK.md) §A.
 
 **Track B — run it on your own AWS:** provision S3 buckets + an IAM instance
 profile, point `conf/pipeline_config.yaml` at your S3 zones, and let Airflow
@@ -273,15 +300,23 @@ drive the Databricks jobs. Full steps in [`PLAYBOOK.md`](./PLAYBOOK.md) §B.
 
 If something breaks, check [`docs/runbook.md`](./docs/runbook.md) first.
 
-## 10. Build Documentation
+## 10. Build Documentation (the tutorial path)
 Built incrementally — smallest working increment first, one capability at a
-time. Start at [`00-INDEX.md`](./00-INDEX.md) for the phase/sub-phase map,
-then read `01`–`08`.
+time — so it also works as a step-by-step reference for learning this stack.
+Start at [`docs/README.md`](./docs/README.md) for the phase/sub-phase map,
+then read [`docs/phases/01-phase1-streaming-ingestion.md`](./docs/phases/01-phase1-streaming-ingestion.md)
+through [`08-phase8-incident-and-wrapup.md`](./docs/phases/08-phase8-incident-and-wrapup.md) in order.
 
 ## 11. How to Present This in an Interview
 Lead with the **two-pipeline contrast**: "clickstream needed streaming ingest
 that never drops a field, so Auto Loader + rescued column; orders needed
 correct mutable state, so batch CDC with MERGE." Then walk the build order
-(bronze → silver → gold → orchestration → an incident from
-`docs/runbook.md`). That maps directly to ingestion, transformation, CDC,
-governance, orchestration, and production support.
+(bronze → silver → gold → orchestration → a real incident from
+`docs/runbook.md` INC-5–INC-8). That maps directly to ingestion,
+transformation, CDC, governance, orchestration, and production support — and
+because those incidents were genuinely hit and fixed live, not staged, they
+hold up under follow-up questions.
+
+## License
+[MIT](./LICENSE) — use this as a reference, fork it, or build your own
+version. Attribution appreciated but not required.

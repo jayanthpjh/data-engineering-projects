@@ -15,7 +15,8 @@ Run as an Airflow-triggered Databricks job task (see airflow/dags).
 from __future__ import annotations
 import sys, os
 
-sys.path.append(os.path.join(os.path.dirname(__file__), "..", ".."))
+_this_file = globals().get("__file__") or sys._getframe().f_code.co_filename
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(_this_file)), "..", ".."))
 from src.common.config import load_config
 from src.common.spark_utils import get_spark, ensure_namespaces, table_exists
 
@@ -25,6 +26,35 @@ ORDERS_DDL = """
     user_id STRING, product_id STRING, quantity INT,
     amount DECIMAL(18,2), status STRING, order_ts TIMESTAMP
 """
+
+# Explicit (name, type) list for the COPY INTO SELECT — deliberately NOT
+# derived by splitting ORDERS_DDL on commas: DECIMAL(18,2) contains a comma
+# itself, so a naive split mangles the column list (this broke COPY INTO in
+# testing -- "amount, 2)" showed up as a bogus column -- see docs/runbook.md
+# INC-5).
+#
+# Each column is also explicitly CAST to its target type in the SELECT below.
+# Why: COPY INTO's own CSV reader (FORMAT_OPTIONS 'inferSchema'='false')
+# infers every column as STRING -- it does NOT pick up bronze_orders'
+# declared TIMESTAMP/INT/DECIMAL types the way the spark.read fallback does
+# via .schema(ORDERS_DDL). Without an explicit CAST, Delta's schema-merge
+# check compares the incoming STRING columns against the existing typed
+# target columns and refuses to reconcile them (DELTA_MERGE_INCOMPATIBLE_DATATYPE:
+# "Failed to merge incompatible data types TimestampType and StringType" on
+# _change_ts -- see docs/runbook.md INC-6). Casting in the SELECT makes the
+# source projection's schema match the target exactly, so there is nothing
+# left to merge.
+ORDERS_COLUMNS = [
+    ("order_id", "STRING"),
+    ("op", "STRING"),
+    ("_change_ts", "TIMESTAMP"),
+    ("user_id", "STRING"),
+    ("product_id", "STRING"),
+    ("quantity", "INT"),
+    ("amount", "DECIMAL(18,2)"),
+    ("status", "STRING"),
+    ("order_ts", "TIMESTAMP"),
+]
 
 
 def ingest(load_date: str | None = None):
@@ -50,7 +80,7 @@ def ingest(load_date: str | None = None):
             f"""
             COPY INTO {target}
             FROM (
-              SELECT {', '.join(c.split()[0] for c in ORDERS_DDL.strip().rstrip(',').split(','))},
+              SELECT {', '.join(f'CAST({name} AS {typ}) AS {name}' for name, typ in ORDERS_COLUMNS)},
                      current_timestamp() AS _ingest_ts,
                      _metadata.file_path AS _source_file
               FROM '{source_dir}'
@@ -68,7 +98,7 @@ def ingest(load_date: str | None = None):
     df = (
         spark.read.option("header", "true").schema(ORDERS_DDL).csv(source_dir)
         .withColumn("_ingest_ts", F.current_timestamp())
-        .withColumn("_source_file", F.input_file_name())
+        .withColumn("_source_file", F.col("_metadata.file_path"))
     )
     df.write.format("delta").mode("append").saveAsTable(target)
     print(f"Appended {df.count()} change rows -> {target}")

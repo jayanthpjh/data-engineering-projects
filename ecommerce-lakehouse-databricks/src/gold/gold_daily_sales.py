@@ -6,7 +6,8 @@ switch to an incremental MERGE if the fact grows large.
 """
 from __future__ import annotations
 import sys, os
-sys.path.append(os.path.join(os.path.dirname(__file__), "..", ".."))
+_this_file = globals().get("__file__") or sys._getframe().f_code.co_filename
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(_this_file)), "..", ".."))
 from src.common.config import load_config
 from src.common.spark_utils import get_spark, ensure_namespaces
 

@@ -11,7 +11,8 @@ do not let rescued rows break the cast — bad values simply flow to the DQ laye
 from __future__ import annotations
 import sys, os
 
-sys.path.append(os.path.join(os.path.dirname(__file__), "..", ".."))
+_this_file = globals().get("__file__") or sys._getframe().f_code.co_filename
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(_this_file)), "..", ".."))
 from src.common.config import load_config
 from src.common.spark_utils import get_spark, ensure_namespaces
 
@@ -42,7 +43,7 @@ def run():
             F.min("event_ts").alias("session_start"),
             F.max("event_ts").alias("session_end"),
             F.count("*").alias("event_count"),
-            F.countDistinct("product_id").alias("products_viewed"),
+            F.approx_count_distinct("product_id").alias("products_viewed"),  # exact countDistinct unsupported on streaming aggregates
             F.max(F.when(F.col("event_type") == "add_to_cart", 1).otherwise(0)).alias("did_add_to_cart"),
             F.max(F.when(F.col("event_type") == "checkout", 1).otherwise(0)).alias("did_checkout"),
             F.sum(F.col("_has_rescued").cast("int")).alias("rescued_event_count"),

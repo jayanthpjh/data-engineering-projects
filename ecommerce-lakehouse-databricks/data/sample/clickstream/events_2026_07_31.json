@@ -1,0 +1,6 @@
+{"event_id":"evt_1015","event_type":"page_view","user_id":"u_01","session_id":"s_300","product_id":null,"event_ts":"2026-07-31T08:00:00Z","device":"desktop","ab_variant":"A"}
+{"event_id":"evt_1016","event_type":"product_view","user_id":"u_01","session_id":"s_300","product_id":"p_05","event_ts":"2026-07-31T08:01:15Z","device":"desktop","ab_variant":"A"}
+{"event_id":"evt_1017","event_type":"add_to_cart","user_id":"u_01","session_id":"s_300","product_id":"p_05","event_ts":"2026-07-31T08:02:30Z","device":"desktop","ab_variant":"A","cart_value":120.00}
+{"event_id":"evt_1018","event_type":"checkout","user_id":"u_01","session_id":"s_300","product_id":"p_05","event_ts":"2026-07-31T08:04:00Z","device":"desktop","ab_variant":"A","cart_value":120.00}
+{"event_id":"evt_1019","event_type":"product_view","user_id":"u_02","session_id":"s_301","product_id":"p_03","event_ts":"2026-07-31T10:15:00Z","device":"mobile","ab_variant":"B"}
+{"event_id":"evt_1020","event_type":"add_to_cart","user_id":"u_02","session_id":"s_301","product_id":"p_03","event_ts":"2026-07-31T10:16:20Z","device":"mobile","ab_variant":"B","cart_value":15.50}

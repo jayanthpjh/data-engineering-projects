@@ -9,11 +9,19 @@ Signature check for this project: `rescued_data_rate` — the fraction of
 clickstream rows with a non-null `_rescued_data`. A spike means the upstream
 schema drifted (Phase 8 incident), and it's only detectable BECAUSE we kept a
 rescued column instead of dropping the fields.
+
+This check is scoped to the LATEST INGEST BATCH ONLY (rows sharing bronze's
+max `_ingest_ts`), not the table's entire lifetime. Scoping to all-time
+history would mean one resolved incident blocks the DQ gate forever, even
+after the source data is clean again — a real gap found while testing this
+project (see docs/runbook.md INC-7) and fixed by having
+stream_clickstream_autoloader.py stamp one deterministic _ingest_ts per run.
 """
 from __future__ import annotations
 from dataclasses import dataclass
 import sys, os
-sys.path.append(os.path.join(os.path.dirname(__file__), "..", ".."))
+_this_file = globals().get("__file__") or sys._getframe().f_code.co_filename
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(_this_file)), "..", ".."))
 from src.common.config import load_config
 from src.common.spark_utils import get_spark
 
@@ -50,13 +58,15 @@ def run_checks(rescued_rate_threshold: float = 0.05):
     orphans = orders.select("product_id").distinct().join(products, "product_id", "left_anti").count()
     results.append(DQResult("orders_product_fk", orphans == 0, orphans, "orders.product_id must exist in dim_products"))
 
-    # 4) clickstream rescued-data rate (schema-drift canary)
-    clicks = spark.read.table(cfg.table("bronze_clickstream"))
+    # 4) clickstream rescued-data rate (schema-drift canary) — latest batch only
+    clicks_all = spark.read.table(cfg.table("bronze_clickstream"))
+    latest_ts = clicks_all.agg(F.max("_ingest_ts").alias("m")).collect()[0]["m"]
+    clicks = clicks_all.filter(F.col("_ingest_ts") == F.lit(latest_ts))
     total = clicks.count()
     rescued = clicks.filter(F.col("_rescued_data").isNotNull()).count()
     rate = _rate(rescued, total)
     results.append(DQResult("clickstream_rescued_rate", rate <= rescued_rate_threshold, rate,
-                            f"rescued rate {rate:.3f} must be <= {rescued_rate_threshold}"))
+                            f"latest-batch rescued rate {rate:.3f} (n={total}) must be <= {rescued_rate_threshold}"))
 
     for r in results:
         status = "PASS" if r.passed else "FAIL"

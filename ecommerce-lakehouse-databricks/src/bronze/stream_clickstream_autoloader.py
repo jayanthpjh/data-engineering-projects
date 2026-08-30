@@ -23,7 +23,8 @@ Trigger:
 from __future__ import annotations
 import sys, os
 
-sys.path.append(os.path.join(os.path.dirname(__file__), "..", ".."))
+_this_file = globals().get("__file__") or sys._getframe().f_code.co_filename
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(_this_file)), "..", ".."))
 from src.common.config import load_config
 from src.common.spark_utils import get_spark, ensure_namespaces
 
@@ -40,6 +41,15 @@ def _trigger(spark_stream, cfg):
 
 def build_stream():
     from pyspark.sql import functions as F
+    from datetime import datetime, timezone
+
+    # Captured once in Python (not F.current_timestamp(), which can vary
+    # subtly across partitions/tasks) so every row this run writes shares one
+    # exact _ingest_ts. src/dq/validation_rules.py relies on this to scope the
+    # rescued-rate check to "this run's batch" instead of the table's entire
+    # lifetime history — otherwise a single resolved incident would block the
+    # DQ gate forever, even after the source data is clean again.
+    run_ts = datetime.now(timezone.utc)
 
     cfg = load_config()
     spark = get_spark("bronze-clickstream-autoloader")
@@ -57,14 +67,19 @@ def build_stream():
         # --- the rescued data column: never drop an unexpected field ---
         .option("cloudFiles.schemaEvolutionMode", "addNewColumns")
         .option("rescuedDataColumn", RESCUED_COL)
-        # infer everything as string first, then cast in silver (robust to dirty input)
+        # infer everything as string first, then cast in silver (robust to dirty input) —
+        # EXCEPT cart_value, which we pin to DOUBLE via a schema hint. Hinted fields are
+        # the one case where a bad value can't just fall through as a harmless string: a
+        # non-numeric cart_value now genuinely fails the cast and lands in _rescued_data,
+        # which is what actually exercises the rescue mechanism end to end (see Phase 8).
         .option("cloudFiles.inferColumnTypes", "false")
+        .option("cloudFiles.schemaHints", "cart_value DOUBLE")
         .option("cloudFiles.maxFilesPerTrigger", cfg.streaming.get("max_files_per_trigger", 1000))
         .load(source_path)
     )
 
     enriched = (
-        reader.withColumn("_ingest_ts", F.current_timestamp())
+        reader.withColumn("_ingest_ts", F.lit(run_ts))
         .withColumn("_source_file", F.col("_metadata.file_path"))
     )
 

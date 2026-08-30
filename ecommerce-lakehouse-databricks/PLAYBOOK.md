@@ -17,53 +17,86 @@ Auto Loader + Jobs, and costs nothing. Limits: one workspace, serverless-only,
 2. You get one workspace with Unity Catalog already enabled (catalog `main` +
    a metastore). We'll create our own catalog `ecommerce`.
 
-### A2. Get the code in
-- Easiest: **Repos** → *Add Repo* → clone
-  `https://github.com/jayanthpjh/data-engineering-projects` → the project is at
-  `ecommerce-lakehouse-databricks/`.
+### A2. Get the code + CLI locally
+Clone the repo and install the [Databricks CLI](https://docs.databricks.com/dev-tools/cli/index.html)
+(v1.14+):
+```bash
+git clone https://github.com/jayanthpjh/data-engineering-projects
+cd data-engineering-projects/ecommerce-lakehouse-databricks
+databricks --version   # confirm it's installed
+```
+In the workspace UI: **Settings → Developer → Access tokens** → generate a
+personal access token. Then configure a CLI profile:
+```bash
+databricks configure --profile ecom
+# Host: your workspace URL (https://<...>.cloud.databricks.com)
+# Token: the PAT you just generated
+databricks current-user me --profile ecom   # confirms auth works
+```
 
 ### A3. Create the catalog + a landing Volume
-In a SQL cell or notebook:
-```sql
-CREATE CATALOG IF NOT EXISTS ecommerce;
-CREATE SCHEMA  IF NOT EXISTS ecommerce.bronze;
-CREATE VOLUME  IF NOT EXISTS ecommerce.bronze.landing;
+Find a SQL warehouse to run against, then create the catalog/schemas/volume
+via the SQL Statement Execution API (the CLI has no dedicated subcommand for
+this in v1.14, so it's a generic `api post`):
+```bash
+databricks warehouses list --profile ecom   # note a warehouse id
+WAREHOUSE_ID=<paste the id>
+
+for STMT in \
+  "CREATE CATALOG IF NOT EXISTS ecommerce" \
+  "CREATE SCHEMA IF NOT EXISTS ecommerce.bronze" \
+  "CREATE SCHEMA IF NOT EXISTS ecommerce.silver" \
+  "CREATE SCHEMA IF NOT EXISTS ecommerce.gold" \
+  "CREATE VOLUME IF NOT EXISTS ecommerce.bronze.landing"
+do
+  databricks api post /api/2.0/sql/statements \
+    --json "{\"warehouse_id\":\"$WAREHOUSE_ID\",\"statement\":\"$STMT\",\"wait_timeout\":\"30s\"}" \
+    --profile ecom
+done
 ```
 This gives you `/Volumes/ecommerce/bronze/landing/...` — the paths already set
 under `profiles.free_edition` in `conf/pipeline_config.yaml`. Keep
 `active_profile: free_edition`.
 
 ### A4. Upload the sample data to the Volume
-Copy `data/sample/` into the volume so the pipelines can read it:
-```python
-# from a notebook, with the repo checked out
-import shutil, os
-base = "/Volumes/ecommerce/bronze/landing/raw"
-dbutils.fs.mkdirs(f"{base}/clickstream"); dbutils.fs.mkdirs(f"{base}/orders")
-dbutils.fs.mkdirs(f"{base}/reference")
-# copy repo sample files (adjust the repo path shown in Repos):
-repo = "/Workspace/Repos/<you>/data-engineering-projects/ecommerce-lakehouse-databricks"
-for f in os.listdir(f"{repo}/data/sample/clickstream"):
-    shutil.copy(f"{repo}/data/sample/clickstream/{f}", f"/Volumes/ecommerce/bronze/landing/raw/clickstream/{f}")
-for f in os.listdir(f"{repo}/data/sample/orders"):
-    shutil.copy(f"{repo}/data/sample/orders/{f}", f"/Volumes/ecommerce/bronze/landing/raw/orders/{f}")
+```bash
+databricks fs mkdir dbfs:/Volumes/ecommerce/bronze/landing/raw/clickstream --profile ecom
+databricks fs mkdir dbfs:/Volumes/ecommerce/bronze/landing/raw/orders      --profile ecom
+databricks fs mkdir dbfs:/Volumes/ecommerce/bronze/landing/raw/reference  --profile ecom
+
+for f in data/sample/clickstream/*.json; do
+  databricks fs cp "$f" "dbfs:/Volumes/ecommerce/bronze/landing/raw/clickstream/$(basename "$f")" --profile ecom
+done
+for f in data/sample/orders/*.csv; do
+  databricks fs cp "$f" "dbfs:/Volumes/ecommerce/bronze/landing/raw/orders/$(basename "$f")" --profile ecom
+done
+databricks fs cp data/sample/products.csv dbfs:/Volumes/ecommerce/bronze/landing/raw/reference/products.csv --profile ecom
+databricks fs cp data/sample/users.csv    dbfs:/Volumes/ecommerce/bronze/landing/raw/reference/users.csv    --profile ecom
+
+databricks fs ls dbfs:/Volumes/ecommerce/bronze/landing/raw/clickstream --profile ecom   # verify
 ```
-(products.csv / users.csv: load them into `bronze.products` / `bronze.users`
-once with `spark.read.csv(...).write.saveAsTable(...)`, or drop them under
-`raw/reference/` and read from there.)
 
-### A5. Run the pipelines in build order
-Run these (as notebooks via `%run`, or as job tasks):
-1. `src/bronze/stream_clickstream_autoloader.py`  (streaming; `availableNow`)
-2. `src/bronze/batch_orders_ingest.py`            (batch)
-3. `src/silver/silver_orders_cdc.py`              (CDC MERGE)
-4. `src/silver/dim_products.py`, `src/silver/dim_users.py`
-5. `src/silver/silver_clickstream.py`
-6. `src/gold/gold_daily_sales.py`, `gold_product_performance.py`, `gold_session_funnel.py`
-7. `src/dq/validation_rules.py`                   (gate)
+### A5. Deploy and run with the Databricks Asset Bundle
+The whole pipeline — all 11 tasks, wired in dependency order — is defined in
+[`databricks.yml`](./databricks.yml). No manual per-notebook running needed:
+```bash
+databricks bundle validate --profile ecom   # sanity-checks the bundle
+databricks bundle deploy   --profile ecom   # uploads code + creates/updates the job
+databricks bundle run ecommerce_track_a_build --profile ecom   # runs it end to end
+```
+This runs, in order: `bronze_orders_ingest`, `bronze_clickstream_stream`,
+`bronze_reference_ingest` → `silver_orders_cdc`, `silver_dim_products`,
+`silver_dim_users`, `silver_clickstream_sessions` → `gold_daily_sales`,
+`gold_product_performance`, `gold_session_funnel` → `data_quality_gate`.
+Job progress is also visible in **Workflows** in the workspace UI.
 
-Then re-run steps 1–3 after the *second* sample files are present to watch
-schema drift hit `_rescued_data` and the CDC MERGE apply updates + a delete.
+Then add the "day 3" and "day 4" sample files
+(`data/sample/clickstream/events_2026_07_31.json`,
+`events_2026_08_01.json`) with the same `fs cp` pattern and rerun — this is
+the guided path through the seeded schema-drift incident and its recovery;
+see [`docs/phases/08-phase8-incident-and-wrapup.md`](./docs/phases/08-phase8-incident-and-wrapup.md)
+and [`docs/runbook.md`](./docs/runbook.md) (INC-5 through INC-8) for exactly
+what to expect and why.
 
 ---
 
