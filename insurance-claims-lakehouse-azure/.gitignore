@@ -1,0 +1,33 @@
+# Env / secrets
+.env
+*.env
+
+# Databricks / Spark
+*.pyc
+__pycache__/
+.databricks/
+.databricks-login.json
+metastore_db/
+derby.log
+spark-warehouse/
+_checkpoints/
+chkpt/
+
+# Delta / local lake output
+data/lake/
+*.delta/
+data/_checkpoints/
+
+# Python
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+build/
+dist/
+*.egg-info/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store

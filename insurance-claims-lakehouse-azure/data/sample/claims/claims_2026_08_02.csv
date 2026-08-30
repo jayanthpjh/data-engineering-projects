@@ -1,0 +1,6 @@
+claim_id,op,_change_ts,policy_id,claim_type,status,reserve_amount,paid_amount,claim_opened_ts
+c_9001,U,2026-08-02T08:00:00Z,pol_501,auto_collision,INVESTIGATING,5000.00,,2026-08-01T09:15:00Z
+c_9001,U,2026-08-02T15:30:00Z,pol_501,auto_collision,APPROVED,4200.00,,2026-08-01T09:15:00Z
+c_9002,U,2026-08-02T10:00:00Z,pol_502,property_water,DENIED,12000.00,0.00,2026-08-01T11:40:00Z
+c_9003,D,2026-08-02T09:00:00Z,pol_503,liability,WITHDRAWN,8000.00,,2026-08-01T14:05:00Z
+c_9004,I,2026-08-02T13:20:00Z,pol_504,auto_collision,FNOL,3000.00,,2026-08-02T13:20:00Z

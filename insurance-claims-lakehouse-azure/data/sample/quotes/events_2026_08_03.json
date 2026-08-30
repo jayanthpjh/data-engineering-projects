@@ -1,0 +1,8 @@
+{"event_id":"evt_2012","event_type":"quote_started","quote_id":"q_5005","agent_id":"A-02","product_code":"P-AUTO","event_ts":"2026-08-03T09:00:00Z"}
+{"event_id":"evt_2013","event_type":"coverage_selected","quote_id":"q_5005","agent_id":"A-02","product_code":"P-AUTO","event_ts":"2026-08-03T09:04:00Z","premium_estimate":975.00}
+{"event_id":"evt_2014","event_type":"application_submitted","quote_id":"q_5005","agent_id":"A-02","product_code":"P-AUTO","event_ts":"2026-08-03T09:07:00Z","premium_estimate":975.00}
+{"event_id":"evt_2015","event_type":"bound","quote_id":"q_5005","agent_id":"A-02","product_code":"P-AUTO","event_ts":"2026-08-03T09:12:00Z","premium_estimate":975.00}
+{"event_id":"evt_2016","event_type":"quote_started","quote_id":"q_5006","agent_id":null,"product_code":"P-HOME","event_ts":"2026-08-03T14:00:00Z"}
+{"event_id":"evt_2017","event_type":"coverage_selected","quote_id":"q_5006","agent_id":null,"product_code":"P-HOME","event_ts":"2026-08-03T14:03:00Z","premium_estimate":1150.00}
+{"event_id":"evt_2018","event_type":"application_submitted","quote_id":"q_5006","agent_id":null,"product_code":"P-HOME","event_ts":"2026-08-03T14:06:00Z","premium_estimate":1150.00}
+{"event_id":"evt_2019","event_type":"bound","quote_id":"q_5006","agent_id":null,"product_code":"P-HOME","event_ts":"2026-08-03T14:10:00Z","premium_estimate":1150.00}

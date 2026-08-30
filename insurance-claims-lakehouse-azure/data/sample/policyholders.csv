@@ -1,0 +1,5 @@
+policy_id,email,date_of_birth,state
+pol_501,j.rivera@example.com,1985-03-12,OH
+pol_502,k.osei@example.com,1990-07-22,IL
+pol_503,m.tanaka@example.com,1978-11-05,MI
+pol_504,a.dubois@example.com,1996-01-30,IN

@@ -1,0 +1,47 @@
+# Single source of truth for names + paths. Code reads this via
+# src/common/config.py. Two profiles: `free_edition` (Track A, runs on
+# Databricks Free Edition using a Unity Catalog Volume, $0) and `azure`
+# (Track B, real Databricks-on-Azure reading/writing ADLS Gen2).
+
+active_profile: free_edition   # free_edition | azure
+
+catalog: insurance
+schemas:
+  bronze: bronze
+  silver: silver
+  gold: gold
+
+tables:
+  bronze_quotes: quote_events
+  bronze_claims: claims_changes
+  bronze_agents: agents
+  bronze_products: products
+  bronze_policyholders: policyholders
+  silver_quote_funnel: quote_funnel_events
+  silver_claims: claims
+  silver_dim_agents: dim_agents
+  silver_dim_products: dim_products
+  silver_dim_policyholders: dim_policyholders
+  gold_daily_bind_summary: daily_bind_summary
+  gold_claims_summary: claims_summary
+  gold_quote_to_bind_funnel: quote_to_bind_funnel
+
+# Streaming knobs
+streaming:
+  # 'availableNow' processes all currently-available files then stops (great
+  # for demos + ADF-triggered micro-batches). Use 'continuous_default'
+  # (processingTime) for an always-on stream in prod.
+  trigger: availableNow
+  max_files_per_trigger: 1000
+
+profiles:
+  free_edition:
+    # Unity Catalog Volume paths (no Azure, no bill). Create the volume per PLAYBOOK §A.
+    raw_root: /Volumes/insurance/bronze/landing/raw
+    checkpoint_root: /Volumes/insurance/bronze/landing/_checkpoints
+    schema_root: /Volumes/insurance/bronze/landing/_schemas
+  azure:
+    # Real ADLS Gen2. Storage account + RBAC per PLAYBOOK §B; values mirror .env.
+    raw_root: abfss://raw@insclaimslake.dfs.core.windows.net/raw
+    checkpoint_root: abfss://managed@insclaimslake.dfs.core.windows.net/_checkpoints
+    schema_root: abfss://managed@insclaimslake.dfs.core.windows.net/_schemas

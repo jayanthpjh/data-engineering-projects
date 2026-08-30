@@ -1,0 +1,4 @@
+claim_id,op,_change_ts,policy_id,claim_type,status,reserve_amount,paid_amount,claim_opened_ts
+c_9001,I,2026-08-01T09:15:00Z,pol_501,auto_collision,FNOL,5000.00,,2026-08-01T09:15:00Z
+c_9002,I,2026-08-01T11:40:00Z,pol_502,property_water,FNOL,12000.00,,2026-08-01T11:40:00Z
+c_9003,I,2026-08-01T14:05:00Z,pol_503,liability,FNOL,8000.00,,2026-08-01T14:05:00Z

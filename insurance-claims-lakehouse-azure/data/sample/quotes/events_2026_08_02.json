@@ -1,0 +1,5 @@
+{"event_id":"evt_2007","event_type":"quote_started","quote_id":"q_5003","agent_id":"A-01","product_code":"P-UMB","event_ts":"2026-08-02T09:00:00Z","channel":"web"}
+{"event_id":"evt_2008","event_type":"coverage_selected","quote_id":"q_5003","agent_id":"A-01","product_code":"P-UMB","event_ts":"2026-08-02T09:04:00Z","channel":"web","premium_estimate":300.00,"rider_code":"RC-EXTRA"}
+{"event_id":"evt_2009","event_type":"application_submitted","quote_id":"q_5003","agent_id":"A-01","product_code":"P-UMB","event_ts":"2026-08-02T09:07:00Z","channel":"web","premium_estimate":"TBD","rider_code":"RC-EXTRA"}
+{"event_id":"evt_2010","event_type":"quote_started","quote_id":"q_5004","agent_id":null,"product_code":"P-RENT","event_ts":"2026-08-02T13:00:00Z","channel":"mobile"}
+{"event_id":"evt_2011","event_type":"coverage_selected","quote_id":"q_5004","agent_id":null,"product_code":"P-RENT","event_ts":"2026-08-02T13:02:00Z","channel":"mobile","premium_estimate":200.00}

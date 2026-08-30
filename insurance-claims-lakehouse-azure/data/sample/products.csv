@@ -1,0 +1,6 @@
+product_code,name,category,base_premium
+P-AUTO,Auto Insurance,Auto,900.00
+P-HOME,Homeowners Insurance,Property,1400.00
+P-UMB,Umbrella Policy,Liability,300.00
+P-RENT,Renters Insurance,Property,200.00
+P-LIFE,Term Life Insurance,Life,500.00
