@@ -1,0 +1,6 @@
+user_id,email,country,signup_ts
+u_01,alice@example.com,US,2025-01-15T00:00:00Z
+u_02,bob@example.com,US,2025-03-02T00:00:00Z
+u_03,carol@example.com,CA,2025-06-20T00:00:00Z
+u_04,dan@example.com,UK,2025-07-01T00:00:00Z
+u_05,erin@example.com,US,2025-08-11T00:00:00Z

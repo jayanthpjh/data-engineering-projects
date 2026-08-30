@@ -1,0 +1,4 @@
+order_id,op,_change_ts,user_id,product_id,quantity,amount,status,order_ts
+o_5001,I,2026-07-29T10:03:00Z,u_01,p_01,1,49.99,PLACED,2026-07-29T10:03:00Z
+o_5002,I,2026-07-29T12:34:00Z,u_02,p_03,2,31.00,PLACED,2026-07-29T12:34:00Z
+o_5003,I,2026-07-29T15:00:00Z,u_05,p_05,1,120.00,PLACED,2026-07-29T15:00:00Z

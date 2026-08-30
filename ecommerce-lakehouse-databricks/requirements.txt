@@ -1,0 +1,17 @@
+# Local helper + orchestration tooling only. The pipeline code itself runs on
+# Databricks (PySpark + Delta are provided by the runtime) — you do NOT pip
+# install pyspark/delta to run on a cluster.
+
+# --- Orchestration (run where Airflow runs, not on the cluster) ---
+apache-airflow>=2.9,<3.0
+apache-airflow-providers-databricks>=6.8
+
+# --- Local dev / CLI / sample-data generation ---
+databricks-sdk>=0.30
+python-dotenv>=1.0
+pyyaml>=6.0
+faker>=25.0
+
+# --- Optional: run the PySpark logic locally against sample data ---
+# pyspark==3.5.1
+# delta-spark==3.2.0

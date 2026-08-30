@@ -1,0 +1,45 @@
+# Single source of truth for names + paths. Code reads this via
+# src/common/config.py. Two profiles: `free_edition` (Track A, runs on
+# Databricks Free Edition using a Unity Catalog Volume, $0) and `aws`
+# (Track B, real Databricks-on-AWS reading/writing S3).
+
+active_profile: free_edition   # free_edition | aws
+
+catalog: ecommerce
+schemas:
+  bronze: bronze
+  silver: silver
+  gold: gold
+
+tables:
+  bronze_clickstream: clickstream_events
+  bronze_orders: orders_changes
+  bronze_products: products
+  bronze_users: users
+  silver_sessions: clickstream_sessions
+  silver_orders: orders
+  silver_dim_products: dim_products
+  silver_dim_users: dim_users
+  gold_daily_sales: daily_sales
+  gold_product_performance: product_performance
+  gold_session_funnel: session_funnel
+
+# Streaming knobs
+streaming:
+  # 'availableNow' processes all currently-available files then stops (great
+  # for demos + Airflow-triggered micro-batches). Use 'continuous_default'
+  # (processingTime) for an always-on stream in prod.
+  trigger: availableNow
+  max_files_per_trigger: 1000
+
+profiles:
+  free_edition:
+    # Unity Catalog Volume paths (no S3, no bill). Create the volume per PLAYBOOK §A.
+    raw_root: /Volumes/ecommerce/bronze/landing/raw
+    checkpoint_root: /Volumes/ecommerce/bronze/landing/_checkpoints
+    schema_root: /Volumes/ecommerce/bronze/landing/_schemas
+  aws:
+    # Real S3. Buckets + instance profile per PLAYBOOK §B; values mirror .env.
+    raw_root: s3://ecom-lakehouse-raw/raw
+    checkpoint_root: s3://ecom-lakehouse-managed/_checkpoints
+    schema_root: s3://ecom-lakehouse-managed/_schemas
