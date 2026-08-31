@@ -1,0 +1,6 @@
+{"event_id":"evt_3001","event_type":"label_created","shipment_id":"sh_8001","order_id":"o_9001","vehicle_id":null,"carrier_code":null,"event_ts":"2026-08-01T08:00:00Z"}
+{"event_id":"evt_3002","event_type":"picked_up","shipment_id":"sh_8001","order_id":"o_9001","vehicle_id":"VH-12","carrier_code":"CAR-FDX","event_ts":"2026-08-01T08:15:00Z","temperature_c":4.2}
+{"event_id":"evt_3003","event_type":"in_transit","shipment_id":"sh_8001","order_id":"o_9001","vehicle_id":"VH-12","carrier_code":"CAR-FDX","event_ts":"2026-08-01T08:45:00Z","temperature_c":4.5}
+{"event_id":"evt_3004","event_type":"delivered","shipment_id":"sh_8001","order_id":"o_9001","vehicle_id":"VH-12","carrier_code":"CAR-FDX","event_ts":"2026-08-01T09:10:00Z","temperature_c":4.6}
+{"event_id":"evt_3005","event_type":"label_created","shipment_id":"sh_8002","order_id":"o_9002","vehicle_id":null,"carrier_code":null,"event_ts":"2026-08-01T10:00:00Z"}
+{"event_id":"evt_3006","event_type":"picked_up","shipment_id":"sh_8002","order_id":"o_9002","vehicle_id":"VH-07","carrier_code":"CAR-UPS","event_ts":"2026-08-01T10:20:00Z","temperature_c":21.0}

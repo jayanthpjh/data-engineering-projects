@@ -1,0 +1,4 @@
+order_id,op,_change_ts,warehouse_id,customer_id,status,item_count,order_value,order_placed_ts
+o_9001,I,2026-08-01T09:00:00Z,wh_101,cust_301,CREATED,3,89.97,2026-08-01T09:00:00Z
+o_9002,I,2026-08-01T11:30:00Z,wh_102,cust_302,CREATED,1,45.00,2026-08-01T11:30:00Z
+o_9003,I,2026-08-01T14:10:00Z,wh_103,cust_303,CREATED,2,120.50,2026-08-01T14:10:00Z

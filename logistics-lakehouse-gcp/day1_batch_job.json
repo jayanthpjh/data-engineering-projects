@@ -1,0 +1,95 @@
+{
+  "run_name": "manual_day1_batch_and_silver_funnel",
+  "tasks": [
+    {
+      "task_key": "silver_shipment_funnel",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/logistics-lakehouse-gcp/notebooks/run_task",
+        "base_parameters": {"module": "src.silver.silver_shipment_funnel", "func": "run"}
+      }
+    },
+    {
+      "task_key": "bronze_orders_ingest",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/logistics-lakehouse-gcp/notebooks/run_task",
+        "base_parameters": {"module": "src.bronze.batch_orders_ingest", "func": "ingest"}
+      }
+    },
+    {
+      "task_key": "bronze_reference_ingest",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/logistics-lakehouse-gcp/notebooks/run_task",
+        "base_parameters": {"module": "src.bronze.batch_reference_ingest", "func": "ingest"}
+      }
+    },
+    {
+      "task_key": "silver_orders_cdc",
+      "depends_on": [{"task_key": "bronze_orders_ingest"}],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/logistics-lakehouse-gcp/notebooks/run_task",
+        "base_parameters": {"module": "src.silver.silver_orders_cdc", "func": "run"}
+      }
+    },
+    {
+      "task_key": "silver_dim_warehouses",
+      "depends_on": [{"task_key": "bronze_reference_ingest"}],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/logistics-lakehouse-gcp/notebooks/run_task",
+        "base_parameters": {"module": "src.silver.dim_warehouses", "func": "run"}
+      }
+    },
+    {
+      "task_key": "silver_dim_carriers",
+      "depends_on": [{"task_key": "bronze_reference_ingest"}],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/logistics-lakehouse-gcp/notebooks/run_task",
+        "base_parameters": {"module": "src.silver.dim_carriers", "func": "run"}
+      }
+    },
+    {
+      "task_key": "silver_dim_customers",
+      "depends_on": [{"task_key": "bronze_reference_ingest"}],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/logistics-lakehouse-gcp/notebooks/run_task",
+        "base_parameters": {"module": "src.silver.dim_customers", "func": "run"}
+      }
+    },
+    {
+      "task_key": "gold_order_fulfillment_summary",
+      "depends_on": [{"task_key": "silver_orders_cdc"}, {"task_key": "silver_dim_warehouses"}],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/logistics-lakehouse-gcp/notebooks/run_task",
+        "base_parameters": {"module": "src.gold.gold_order_fulfillment_summary", "func": "run"}
+      }
+    },
+    {
+      "task_key": "gold_daily_delivery_summary",
+      "depends_on": [{"task_key": "silver_dim_carriers"}],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/logistics-lakehouse-gcp/notebooks/run_task",
+        "base_parameters": {"module": "src.gold.gold_daily_delivery_summary", "func": "run"}
+      }
+    },
+    {
+      "task_key": "gold_shipment_funnel",
+      "depends_on": [{"task_key": "silver_shipment_funnel"}],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/logistics-lakehouse-gcp/notebooks/run_task",
+        "base_parameters": {"module": "src.gold.gold_shipment_funnel", "func": "run"}
+      }
+    },
+    {
+      "task_key": "data_quality_gate",
+      "depends_on": [
+        {"task_key": "gold_order_fulfillment_summary"},
+        {"task_key": "gold_daily_delivery_summary"},
+        {"task_key": "gold_shipment_funnel"},
+        {"task_key": "silver_dim_customers"}
+      ],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/logistics-lakehouse-gcp/notebooks/run_task",
+        "base_parameters": {"module": "src.dq.validation_rules", "func": "enforce"}
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+# Single source of truth for names + paths. Code reads this via
+# src/common/config.py. Two profiles: `free_edition` (optional $0 local demo
+# using a Unity Catalog Volume) and `gcp` (the primary, live-tested track --
+# real Databricks-on-Google-Cloud reading/writing GCS).
+
+active_profile: gcp   # free_edition | gcp
+
+catalog: logistics
+schemas:
+  bronze: bronze
+  silver: silver
+  gold: gold
+
+tables:
+  bronze_shipments: shipment_events
+  bronze_orders: order_changes
+  bronze_warehouses: warehouses
+  bronze_carriers: carriers
+  bronze_customers: customers
+  silver_shipment_funnel: shipment_funnel_events
+  silver_orders: orders
+  silver_dim_warehouses: dim_warehouses
+  silver_dim_carriers: dim_carriers
+  silver_dim_customers: dim_customers
+  gold_daily_delivery_summary: daily_delivery_summary
+  gold_order_fulfillment_summary: order_fulfillment_summary
+  gold_shipment_funnel: shipment_funnel
+
+# Streaming knobs
+streaming:
+  # 'availableNow' processes all currently-available files then stops (great
+  # for demos + Composer-triggered micro-batches). Use 'continuous_default'
+  # (processingTime) for an always-on stream in prod.
+  trigger: availableNow
+  max_files_per_trigger: 1000
+
+profiles:
+  free_edition:
+    # Unity Catalog Volume paths (no GCP, no bill). Create the volume per PLAYBOOK Track A.
+    raw_root: /Volumes/logistics/bronze/landing/raw
+    checkpoint_root: /Volumes/logistics/bronze/landing/_checkpoints
+    schema_root: /Volumes/logistics/bronze/landing/_schemas
+  gcp:
+    # Real GCS for raw landing data (confirmed reachable -- SQL LIST and
+    # dbutils.fs.ls both succeed against it, since plain reads route through
+    # Databricks' Unity-Catalog-credentialed access path). Checkpoint/schema
+    # state instead uses a Unity Catalog Volume, NOT the external bucket --
+    # real incident: Structured Streaming's checkpoint file manager
+    # (DatabricksCheckpointFileManager) instantiates a raw Hadoop GCS
+    # connector directly and authenticates via the VM's default GCE metadata
+    # server, which this workspace's serverless network policy blocks
+    # (403 "Access to storage destination is denied because of serverless
+    # network policy") regardless of spark_python_task vs notebook_task.
+    # Network policies are account-console-editable only on Enterprise/
+    # Dedicated tiers, which this account isn't on, so checkpoints/schema
+    # tracking live on UC-managed storage instead, same pattern as
+    # free_edition, which sidesteps the raw connector entirely.
+    raw_root: gs://logistics-lakehouse-raw/raw
+    checkpoint_root: /Volumes/logistics/bronze/checkpoints/_checkpoints
+    schema_root: /Volumes/logistics/bronze/checkpoints/_schemas

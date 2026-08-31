@@ -1,0 +1,5 @@
+customer_id,email,shipping_address,region
+cust_301,j.doe@example.com,"123 Elm St, Columbus OH",OH
+cust_302,m.lee@example.com,"45 Oak Ave, Dallas TX",TX
+cust_303,r.patel@example.com,"77 Pine Rd, Reno NV",NV
+cust_304,a.kim@example.com,"9 Birch Ln, Columbus OH",OH
